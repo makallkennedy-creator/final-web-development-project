@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie Batch Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f9eee1; color: #38241c; font: 1rem/1.6 system-ui, sans-serif; }
+    main { width: min(42rem, 92%); margin: 2rem auto; }
+    h1 { font: bold clamp(2.3rem, 8vw, 4rem)/1.1 Georgia, serif; margin-bottom: .5rem; }
+    a { color: #84391f; text-underline-offset: .2em; }
+    form, section { background: #fffaf3; border: 1px solid #e0c8b5; border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 1rem; }
+    .batch-size { display: grid; max-width: 16rem; gap: .25rem; font-weight: 600; }
+    select { padding: .55rem; color: inherit; background: white; border: 1px solid #a4836e; border-radius: .35rem; font: inherit; }
+    h2 { margin-top: 0; }
+    ul { list-style: none; padding: 0; }
+    li { border-bottom: 1px solid #e0c8b5; }
+    li label { display: flex; align-items: center; gap: .65rem; padding-block: .6rem; cursor: pointer; }
+    label:has(:checked) span { text-decoration: line-through; }
+    :focus-visible { outline: 2px solid #84391f; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="scratch.html">Back to The Baking Notebook</a>
+    <h1>Cookie Batch Calculator</h1>
+    <p>Scale my chocolate chip cookie recipe and check off ingredients as you measure them.</p>
+    <form>
+      <label class="batch-size" for="batch-size">
+        Batch size
+        <select id="batch-size">
+          <option value="0.5">Half batch</option>
+          <option value="1" selected>Whole batch</option>
+          <option value="2">Double batch</option>
+        </select>
+      </label>
+    </form>
+    <section aria-labelledby="ingredients-heading">
+      <h2 id="ingredients-heading">Ingredient checklist</h2>
+      <p id="batch-summary" role="status"></p>
+      <ul id="ingredients"></ul>
+    </section>
+    <section aria-labelledby="directions-heading">
+      <h2 id="directions-heading">Directions</h2>
+      <ol>
+        <li>Preheat the oven to <strong>410°F</strong>.</li>
+        <li>Chop the cold butter. Mix it with the brown sugar and white sugar until combined.</li>
+        <li>Add the eggs and vanilla. Mix until combined.</li>
+        <li>Add the cornstarch, salt, baking soda, and flour. Mix until combined.</li>
+        <li>Add chocolate chips to taste. Divide the dough into your desired portion size and sprinkle each portion with a little flaky salt.</li>
+        <li>Bake until the tops are just golden. Let the cookies sit for <strong>30 minutes</strong> before transferring them.</li>
+      </ol>
+    </section>
+  </main>
+  <script>
+    const recipe = [
+      { name: 'Cold butter, chopped', amount: 1, unit: 'cup' },
+      { name: 'Brown sugar', amount: 1, unit: 'cup' },
+      { name: 'White sugar', amount: 0.5, unit: 'cup' },
+      { name: 'Egg', amount: 2 },
+      { name: 'Vanilla', amount: 1, unit: 'teaspoon' },
+      { name: 'Cornstarch', amount: 0.5, unit: 'teaspoon' },
+      { name: 'Salt', amount: 0.75, unit: 'teaspoon' },
+      { name: 'Baking soda', amount: 0.75, unit: 'teaspoon' },
+      { name: 'Flour', amount: 3, unit: 'cup' },
+      { name: 'Chocolate chips', note: 'To taste' },
+      { name: 'Flaky salt', note: 'A light sprinkle' }
+    ];
+    const fractions = { 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.75: '¾' };
+    const batchSize = document.querySelector('#batch-size');
+    const summary = document.querySelector('#batch-summary');
+    const ingredients = document.querySelector('#ingredients');
+
+    function formatAmount(amount) {
+      const whole = Math.floor(amount);
+      const fraction = fractions[amount - whole];
+      return fraction ? [whole || '', fraction].filter(Boolean).join(' ') : String(whole);
+    }
+
+    function updateBatch() {
+      const multiplier = Number(batchSize.value);
+      summary.textContent = batchSize.selectedOptions[0].textContent;
+      ingredients.replaceChildren();
+
+      for (const ingredient of recipe) {
+        const item = document.createElement('li');
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        const description = document.createElement('span');
+        checkbox.type = 'checkbox';
+
+        if (ingredient.note) {
+          description.textContent = `${ingredient.name} · ${ingredient.note}`;
+        } else {
+          const amount = ingredient.amount * multiplier;
+          if (ingredient.unit) {
+            const unit = amount > 1 ? `${ingredient.unit}s` : ingredient.unit;
+            description.textContent = `${formatAmount(amount)} ${unit} · ${ingredient.name}`;
+          } else {
+            const name = amount === 1 ? 'egg' : 'eggs';
+            description.textContent = `${formatAmount(amount)} ${name}`;
+          }
+        }
+
+        label.append(checkbox, description);
+        item.append(label);
+        ingredients.append(item);
+      }
+    }
+
+    batchSize.addEventListener('change', updateBatch);
+    updateBatch();
+  </script>
+</body>
+</html>

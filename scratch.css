@@ -18,6 +18,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin-top: 0; }
 .hero p { max-width: 38ch; }
 figure { margin: 0; }
 img { display: block; width: 100%; height: auto; aspect-ratio: 11 / 9; object-fit: cover; border-radius: 1rem; }
+.hero img { aspect-ratio: 3 / 4; }
 figcaption { margin-top: .4rem; font-size: .875rem; }
 .cookie-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .cookie-gallery img { aspect-ratio: 4 / 3; }
